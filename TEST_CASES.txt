@@ -1,0 +1,92 @@
+MANUAL TEST CASES
+=================
+Run the program from the project root after building it with the README command.
+
+TC-01: First launch
+Input: Start application with empty data files (or move existing data files aside).
+Expected: Program starts, menu appears, and no crash occurs.
+
+TC-02: Add valid student
+Input: Menu 1; ID 700001; name Test Student; department BSCS; semester 3.
+Expected: Student is added and data/students.txt receives the record.
+
+TC-03: Duplicate student ID
+Input: Add another student using ID 700001.
+Expected: Add is rejected; original student remains unchanged.
+
+TC-04: Invalid student values
+Input: Try ID 0, negative semester, or empty name/department.
+Expected: Invalid values are rejected or prompted again; program remains active.
+
+TC-05: Add and search course
+Input: Add course ID 9001, name Data Structures, 3 credits; then search ID 9001.
+Expected: Course details are displayed correctly.
+
+TC-06: Duplicate course ID
+Input: Add a second course with ID 9001.
+Expected: Duplicate is rejected.
+
+TC-07: Enroll valid student
+Input: Enroll student 700001 in course 9001.
+Expected: Enrollment is accepted and saved.
+
+TC-08: Duplicate enrollment
+Input: Enroll student 700001 in course 9001 again.
+Expected: Duplicate enrollment is rejected.
+
+TC-09: Enter valid marks
+Input: Enter marks 88 for student 700001 in course 9001.
+Expected: Marks and grade A are stored and saved.
+
+TC-10: Invalid marks
+Input: Try -1 and 101 marks.
+Expected: Marks are rejected; existing result is not overwritten.
+
+TC-11: Transcript and GPA
+Input: Open transcript for student 700001.
+Expected: Student/course information, marks, letter grade and credit-weighted cumulative GPA appear.
+
+TC-12: Class ranking
+Input: Add/enroll/mark multiple students, then select ranking.
+Expected: Students with recorded results are sorted from highest average to lowest using Merge Sort.
+
+TC-13: Top-N
+Input: Select a course and request Top 3.
+Expected: Up to three highest marks are displayed using Max Heap.
+
+TC-14: Percentile
+Input: Request percentile for a student with marks.
+Expected: Average and percentile are displayed. Student without marks receives an explanatory message.
+
+TC-15: Grade distribution
+Input: Request grade distribution for a course with marked enrollments.
+Expected: Counts for A, A-, B+, B, B-, C, D and F are displayed.
+
+TC-16: Missing records
+Input: Search/delete a nonexistent student or course; request transcript for unknown ID.
+Expected: A not-found message appears; no crash occurs.
+
+TC-17: Persistence across restart
+Input: Add a student/course/enrollment and enter marks; exit normally; restart; search/open transcript.
+Expected: All saved information is restored from the three text files.
+
+TC-18: Delete student
+Input: Delete a student with enrollments, then inspect course ranking/grade distribution.
+Expected: Student and all associated enrollment cells are removed from both sparse-matrix directions.
+
+TC-19: Delete course
+Input: Delete a course with enrollments.
+Expected: Course and all associated enrollment cells are removed.
+
+TC-20: Dataset generator
+Input: Build and run generate_dataset.cpp using the README command.
+Expected: Exactly 1,000 student rows, 10 course rows and 5,000 enrollment rows are generated.
+WARNING: Generator replaces the current data files.
+
+VALIDATED BUILD / SMOKE TEST
+============================
+The main application and dataset generator were compiled with g++ -std=c++17 -Wall
+-Wextra -pedantic. The generator was run and the resulting data files were checked for
+1,000 students, 10 courses and 5,000 enrollments. The application was restarted and
+existing records were successfully loaded. Top-N, percentile and grade-distribution
+menu paths were also exercised against the generated dataset.
