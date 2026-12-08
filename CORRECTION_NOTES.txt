@@ -1,0 +1,33 @@
+P25 CORRECTED SOURCE FILES
+
+Corrected files:
+- AVL/AVLTree.h
+- AVL/AVLTree.cpp
+- Course/CourseHashTable.h
+- Course/Course/CourseHashTable.cpp
+- FileManager.cpp
+- ResultManagementSystem.cpp
+- generate_dataset.cpp
+
+Changes:
+- Added explicit capacity arguments to AVL and hash-table array-copy functions.
+- Added bounds checks before writing into destination arrays.
+- Updated all call sites to pass the allocated capacity.
+- Added a guard before writing a ranking record.
+- Replaced the manually managed digits[12] conversion with std::to_string.
+- Added comments explaining the safety checks.
+
+Build the main application from this folder:
+g++ -std=c++17 -Wall -Wextra -Wpedantic -I. main.cpp Student/Student.cpp Course/Course.cpp Course/Course/CourseHashTable.cpp AVL/AVLTree.cpp SparseMatrix/SparseMatrix.cpp Heap/MaxHeap.cpp Sorting/MergeSorter.cpp FileManager.cpp ResultManagementSystem.cpp -o student_app
+
+Build the dataset generator separately:
+g++ -std=c++17 -Wall -Wextra -Wpedantic -I. generate_dataset.cpp Student/Student.cpp Course/Course.cpp Course/CourseHashTable.cpp AVL/AVLTree.cpp SparseMatrix/SparseMatrix.cpp FileManager.cpp -o generate_dataset
+
+Important: main.cpp and generate_dataset.cpp each contain main(). They must be built as separate executables, never linked into the same executable. Ensure the data/ folder exists before saving or generating data.
+
+Verification:
+- Both executables compiled successfully with g++ C++17 using -Wall -Wextra -Wpedantic.
+- In a temporary test copy, the generator created 1,000 students, 10 courses, and 5,000 enrollments.
+- The main application loaded/saved data and completed a basic menu exit test.
+
+The verification was performed with g++ in the available environment. It does not guarantee that every Visual Studio project configuration is correct. In Visual Studio, include each source file exactly once and keep the two main() files in separate projects/targets.
