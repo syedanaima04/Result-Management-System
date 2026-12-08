@@ -1,0 +1,11 @@
+1010|Course_10|3
+123|dsa|4
+1001|Course_01|4
+1002|Course_02|3
+1003|Course_03|4
+1004|Course_04|3
+1005|Course_05|4
+1006|Course_06|3
+1007|Course_07|4
+1008|Course_08|3
+1009|Course_09|4
