@@ -1,3 +1,4 @@
+
 #include "FileManager.h"
 
 #include <iostream>
@@ -7,16 +8,11 @@
 
 using namespace std;
 
-// ----------------------------------------------------
-// DATA FOLDER LOCATION
-// ----------------------------------------------------
-
-// This is the actual location of your data folder.
-// Using an absolute path avoids Visual Studio's
-// working-directory confusion.
+// Keep the data folder inside the main project folder.
+// Run the application with the project folder as working directory.
 
 const string DATA_FOLDER =
-"C:/Users/lenovo/Desktop/StudentResultManagement_P25_Corrected on 12 dec_Source/P25_Corrected_Project/data/";
+"C:/Users/2501284/Downloads/StudentResultManagement_P25_Corrected on 12 dec_Source/StudentResultManagement_P25_Corrected on 12 dec_Source/P25_Corrected_Project/data/";
 
 // ----------------------------------------------------
 // SAVE ALL DATA
@@ -27,15 +23,9 @@ bool FileManager::saveAll(
     CourseHashTable& courses,
     SparseMatrix& matrix)
 {
-    // Open all three files for saving.
-    // Existing contents will be replaced with the
-    // complete current data stored in memory.
-
     ofstream studentFile(DATA_FOLDER + "students.txt");
     ofstream courseFile(DATA_FOLDER + "courses.txt");
     ofstream enrollmentFile(DATA_FOLDER + "enrollments.txt");
-
-    // Check whether all files opened successfully.
 
     if (!studentFile.is_open())
     {
@@ -55,9 +45,7 @@ bool FileManager::saveAll(
         return false;
     }
 
-    // ------------------------------------------------
-    // 1. record STUDENTS
-    // ------------------------------------------------
+    // 1. SAVE STUDENTS
 
     int totalStudents = students.countStudents();
 
@@ -65,15 +53,11 @@ bool FileManager::saveAll(
 
     int studentIndex = 0;
 
-    // Copy all students from AVL Tree into an array.
-
     students.getAllStudents(
         studentArray,
         studentIndex,
         totalStudents
     );
-
-    // Write student information into students.txt.
 
     for (int i = 0; i < studentIndex; i++)
     {
@@ -88,9 +72,7 @@ bool FileManager::saveAll(
     delete[] studentArray;
 
 
-    // ------------------------------------------------
-    // 2. record COURSES
-    // ------------------------------------------------
+    // 2. SAVE COURSES
 
     int totalCourses = courses.countCourses();
 
@@ -98,15 +80,11 @@ bool FileManager::saveAll(
 
     int courseIndex = 0;
 
-    // Copy all courses from Hash Table into an array.
-
     courses.getAllCourses(
         courseArray,
         courseIndex,
         totalCourses
     );
-
-    // Write course information into courses.txt.
 
     for (int i = 0; i < courseIndex; i++)
     {
@@ -120,11 +98,7 @@ bool FileManager::saveAll(
     delete[] courseArray;
 
 
-    // ------------------------------------------------
-    // 3. record ENROLLMENTS AND MARKS
-    // ------------------------------------------------
-
-    // Get all students again to access their enrollments.
+    // 3. SAVE ENROLLMENTS AND MARKS
 
     Student* studentRows = new Student[totalStudents];
 
@@ -136,16 +110,12 @@ bool FileManager::saveAll(
         totalStudents
     );
 
-    // Visit every student and get their enrolled courses.
-
     for (int i = 0; i < rowIndex; i++)
     {
         int studentID = studentRows[i].getRegistrationID();
 
         EnrollmentNode* current =
             matrix.getStudentEnrollments(studentID);
-
-        // Traverse the student's enrollment list.
 
         while (current != NULL)
         {
@@ -163,15 +133,11 @@ bool FileManager::saveAll(
     delete[] studentRows;
 
 
-    // ------------------------------------------------
-    // 4. CLOSE ALL FILES
-    // ------------------------------------------------
+    // 4. CLOSE FILES
 
     studentFile.close();
     courseFile.close();
     enrollmentFile.close();
-
-    // Check whether any writing operation failed.
 
     if (studentFile.fail() ||
         courseFile.fail() ||
@@ -194,146 +160,143 @@ bool FileManager::loadAll(
     CourseHashTable& courses,
     SparseMatrix& matrix)
 {
-    // Open the three existing data files.
+    // Open all three files before loading any records.
 
     ifstream studentFile(DATA_FOLDER + "students.txt");
     ifstream courseFile(DATA_FOLDER + "courses.txt");
     ifstream enrollmentFile(DATA_FOLDER + "enrollments.txt");
 
+    // Stop if any data file is missing or cannot be opened.
+
+    if (!studentFile.is_open() ||
+        !courseFile.is_open() ||
+        !enrollmentFile.is_open())
+    {
+        cout << "ERROR: Could not open all data files in the 'data' folder." << endl;
+        cout << "Run the application with the project folder as its working directory." << endl;
+
+        return false;
+    }
+
+    int loadedStudents = 0;
+    int loadedCourses = 0;
+    int loadedEnrollments = 0;
+
     string line;
 
-    // ------------------------------------------------
+
     // 1. LOAD STUDENTS
-    // ------------------------------------------------
 
-    if (studentFile.is_open())
+    while (getline(studentFile, line))
     {
-        while (getline(studentFile, line))
+        size_t first = line.find('|');
+        size_t second = line.find('|', first + 1);
+        size_t third = line.find('|', second + 1);
+
+        if (first == string::npos ||
+            second == string::npos ||
+            third == string::npos)
         {
-            // Find the positions of separators.
+            continue;
+        }
 
-            size_t first = line.find('|');
-            size_t second = line.find('|', first + 1);
-            size_t third = line.find('|', second + 1);
+        int id = atoi(line.substr(0, first).c_str());
 
-            // Skip invalid records.
+        string name =
+            line.substr(first + 1, second - first - 1);
 
-            if (first == string::npos ||
-                second == string::npos ||
-                third == string::npos)
+        string department =
+            line.substr(second + 1, third - second - 1);
+
+        int semester =
+            atoi(line.substr(third + 1).c_str());
+
+        if (id > 0 &&
+            semester > 0 &&
+            !name.empty() &&
+            !department.empty())
+        {
+            if (students.insert(
+                Student(id, name, department, semester)))
             {
-                continue;
-            }
-
-            // Extract student information.
-
-            int id = atoi(line.substr(0, first).c_str());
-
-            string name =
-                line.substr(first + 1, second - first - 1);
-
-            string department =
-                line.substr(second + 1, third - second - 1);
-
-            int semester =
-                atoi(line.substr(third + 1).c_str());
-
-            // Insert valid students into AVL Tree.
-
-            if (id > 0 &&
-                semester > 0 &&
-                !name.empty() &&
-                !department.empty())
-            {
-                students.insert(
-                    Student(id, name, department, semester)
-                );
+                loadedStudents++;
             }
         }
     }
 
-    // ------------------------------------------------
+
     // 2. LOAD COURSES
-    // ------------------------------------------------
 
-    if (courseFile.is_open())
+    while (getline(courseFile, line))
     {
-        while (getline(courseFile, line))
+        size_t first = line.find('|');
+        size_t second = line.find('|', first + 1);
+
+        if (first == string::npos ||
+            second == string::npos)
         {
-            size_t first = line.find('|');
-            size_t second = line.find('|', first + 1);
+            continue;
+        }
 
-            if (first == string::npos ||
-                second == string::npos)
+        int id = atoi(line.substr(0, first).c_str());
+
+        string name =
+            line.substr(first + 1, second - first - 1);
+
+        int credits =
+            atoi(line.substr(second + 1).c_str());
+
+        if (id > 0 && credits > 0 && !name.empty())
+        {
+            if (courses.insert(
+                Course(id, name, credits)))
             {
-                continue;
-            }
-
-            int id = atoi(line.substr(0, first).c_str());
-
-            string name =
-                line.substr(first + 1, second - first - 1);
-
-            int credits =
-                atoi(line.substr(second + 1).c_str());
-
-            // Insert valid courses into Hash Table.
-
-            if (id > 0 && credits > 0 && !name.empty())
-            {
-                courses.insert(
-                    Course(id, name, credits)
-                );
+                loadedCourses++;
             }
         }
     }
 
-    // ------------------------------------------------
+
     // 3. LOAD ENROLLMENTS AND MARKS
-    // ------------------------------------------------
 
-    if (enrollmentFile.is_open())
+    while (getline(enrollmentFile, line))
     {
-        while (getline(enrollmentFile, line))
+        size_t first = line.find('|');
+        size_t second = line.find('|', first + 1);
+        size_t third = line.find('|', second + 1);
+
+        if (first == string::npos ||
+            second == string::npos ||
+            third == string::npos)
         {
-            size_t first = line.find('|');
-            size_t second = line.find('|', first + 1);
-            size_t third = line.find('|', second + 1);
+            continue;
+        }
 
-            if (first == string::npos ||
-                second == string::npos ||
-                third == string::npos)
+        int studentID =
+            atoi(line.substr(0, first).c_str());
+
+        int courseID =
+            atoi(line.substr(first + 1, second - first - 1).c_str());
+
+        int marksEntered =
+            atoi(line.substr(second + 1, third - second - 1).c_str());
+
+        float marks =
+            (float)atof(line.substr(third + 1).c_str());
+
+        if (students.search(studentID) != NULL &&
+            courses.search(courseID) != NULL)
+        {
+            bool added = matrix.addEnrollment(
+                studentID,
+                courseID
+            );
+
+            if (added)
             {
-                continue;
-            }
+                loadedEnrollments++;
 
-            int studentID =
-                atoi(line.substr(0, first).c_str());
-
-            int courseID =
-                atoi(line.substr(first + 1, second - first - 1).c_str());
-
-            int marksEntered =
-                atoi(line.substr(second + 1, third - second - 1).c_str());
-
-            float marks =
-                (float)atof(line.substr(third + 1).c_str());
-
-            // Check whether student and course exist.
-
-            if (students.search(studentID) != NULL &&
-                courses.search(courseID) != NULL)
-            {
-                // Create enrollment.
-
-                bool added = matrix.addEnrollment(
-                    studentID,
-                    courseID
-                );
-
-                // Restore marks if they were previously entered.
-
-                if (added && marksEntered == 1)
+                if (marksEntered == 1)
                 {
                     matrix.updateMarks(
                         studentID,
@@ -345,13 +308,30 @@ bool FileManager::loadAll(
         }
     }
 
-    // Close all input files.
+
+    // 4. CLOSE INPUT FILES
 
     studentFile.close();
     courseFile.close();
     enrollmentFile.close();
 
-    // Missing files are allowed on the first run.
+
+    // Check for file reading errors.
+
+    if (studentFile.bad() ||
+        courseFile.bad() ||
+        enrollmentFile.bad())
+    {
+        cout << "ERROR: A problem occurred while reading the data files." << endl;
+        return false;
+    }
+
+
+    // Display loaded record counts.
+
+    cout << "Loaded students: " << loadedStudents << endl;
+    cout << "Loaded courses: " << loadedCourses << endl;
+    cout << "Loaded enrollments: " << loadedEnrollments << endl;
 
     return true;
 }
