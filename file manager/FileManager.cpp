@@ -184,7 +184,6 @@ bool FileManager::loadAll(
 
     string line;
 
-
     // 1. LOAD STUDENTS
 
     while (getline(studentFile, line))
@@ -192,7 +191,7 @@ bool FileManager::loadAll(
         size_t first = line.find('|');
         size_t second = line.find('|', first + 1);
         size_t third = line.find('|', second + 1);
-
+       
         if (first == string::npos ||
             second == string::npos ||
             third == string::npos)
